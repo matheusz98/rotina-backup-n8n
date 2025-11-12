@@ -1,0 +1,474 @@
+{
+  "name": "Backup",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        848,
+        0
+      ],
+      "id": "cd7c7d0d-432f-4006-baef-df583ff416aa",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ddfaf51e-5437-4426-8778-d748f6cc7874",
+      "name": "Trigger para executar o Backup"
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "name": "=bkp_workflow_{{ $json['Day of month'] }}{{ $json.Month }}{{ $json.Hour }}:{{ $json.Minute }}:{{ $json.Second }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "18N2mcNcU9xnmCr8DtL-YWz3vrabVAMbw",
+          "mode": "list",
+          "cachedResultName": "backup_n8n",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/18N2mcNcU9xnmCr8DtL-YWz3vrabVAMbw"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "3f5461fd-ba6c-4dc6-84a4-495f98ffd8a1",
+      "name": "Criar pasta do backup",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "jFU3UoBUCFWPrWiD",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "filters": {
+          "activeWorkflows": false
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "95003ff6-f486-4e78-9bd1-b9b22a3e86c0",
+      "name": "Obter os workflows",
+      "credentials": {
+        "n8nApi": {
+          "id": "uyYPVCJVqnv5WV4C",
+          "name": "n8n account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "mode": "each",
+        "options": {
+          "fileName": "={{ $json.name }}"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        0
+      ],
+      "id": "cdcf468a-210a-43f9-82b6-970f6eba0784",
+      "name": "Converter os workflows para JSON"
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Obter os workflows').item.json.name }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('Criar pasta do backup').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1056,
+        96
+      ],
+      "id": "bd34fd18-8967-443c-a7f5-a5038780ecd3",
+      "name": "Enviar os workflows para a pasta",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "jFU3UoBUCFWPrWiD",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1264,
+        96
+      ],
+      "id": "e2d78c6b-e5aa-4c13-bd76-e3d289342e73",
+      "name": "Aguardar 5s",
+      "webhookId": "3836ddb7-ea19-4b0d-9cb7-0ab3bd4be7bf"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "18N2mcNcU9xnmCr8DtL-YWz3vrabVAMbw",
+            "mode": "list",
+            "cachedResultName": "backup_n8n",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/18N2mcNcU9xnmCr8DtL-YWz3vrabVAMbw"
+          }
+        },
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1264,
+        -96
+      ],
+      "id": "15b58d38-40f3-43ac-847e-6b7780fcc42f",
+      "name": "Listar pastas e arquivos",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "jFU3UoBUCFWPrWiD",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.slice(3);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        -96
+      ],
+      "id": "e2837ab1-80b8-4666-829a-16d2017a0634",
+      "name": "Separando os 3 mais recentes"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1888,
+        -96
+      ],
+      "id": "1817ed30-3dd0-4828-9e8d-5e3e341c50d9",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2304,
+        0
+      ],
+      "id": "44317e01-44af-4638-812a-602b3652fc5e",
+      "name": "Aguardar 5s1",
+      "webhookId": "77839dcd-0ce7-48ad-afee-a4086997f635"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2096,
+        -192
+      ],
+      "id": "331fa436-657d-4b4c-b779-f72ef614fae5",
+      "name": "Fazer nada"
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "operation": "deleteFolder",
+        "folderNoRootId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2096,
+        0
+      ],
+      "id": "c2c26252-82a2-4b1e-917c-22974a1b7f6c",
+      "name": "Apagar backups antigos",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "jFU3UoBUCFWPrWiD",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1056,
+        -96
+      ],
+      "id": "c430d61d-6630-413e-b0b2-5825e903c182",
+      "name": "Limita a execução para uma vez"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "modifiedTime",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1472,
+        -96
+      ],
+      "id": "d67aa62c-0c6b-4787-aad0-11e9fa81720a",
+      "name": "Ordenar por Data de Modificação"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Limita a execução para uma vez",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar os workflows para a pasta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trigger para executar o Backup": {
+      "main": [
+        [
+          {
+            "node": "Criar pasta do backup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar pasta do backup": {
+      "main": [
+        [
+          {
+            "node": "Obter os workflows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obter os workflows": {
+      "main": [
+        [
+          {
+            "node": "Converter os workflows para JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Converter os workflows para JSON": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar os workflows para a pasta": {
+      "main": [
+        [
+          {
+            "node": "Aguardar 5s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar 5s": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar pastas e arquivos": {
+      "main": [
+        [
+          {
+            "node": "Ordenar por Data de Modificação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separando os 3 mais recentes": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "Fazer nada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Apagar backups antigos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar 5s1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar backups antigos": {
+      "main": [
+        [
+          {
+            "node": "Aguardar 5s1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limita a execução para uma vez": {
+      "main": [
+        [
+          {
+            "node": "Listar pastas e arquivos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ordenar por Data de Modificação": {
+      "main": [
+        [
+          {
+            "node": "Separando os 3 mais recentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "130e99e6-e218-4678-a21a-8ff076f11c31",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2ee8a05902ec14f97cd5e4aa2a8678b6dd54977c2a935af5df64ddfe29d8b32a"
+  },
+  "id": "rIBwK3y5Ps61Mk3c",
+  "tags": []
+}
